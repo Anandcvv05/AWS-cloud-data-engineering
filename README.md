@@ -95,5 +95,6 @@ aws cloudformation deploy \
 - [Member 1 Overview](member1_s3_security/README.md)
 - [Security Architecture](member1_s3_security/docs/SECURITY_ARCHITECTURE.md)
 - [Customer Email Masking Design](member1_s3_security/docs/EMAIL_MASKING_DESIGN.md)
+- [Handover to Member 2 (Anand)](member1_s3_security/docs/HANDOVER_MEMBER2.md)
 - [AWS Console Screenshot Guide](member1_s3_security/docs/SCREENSHOT_GUIDE.md)
 - [Architecture Diagram (SVG)](member1_s3_security/diagrams/s3_security_architecture.svg)

@@ -42,6 +42,7 @@ member1_s3_security/
 ├── docs/
 │   ├── SECURITY_ARCHITECTURE.md
 │   ├── EMAIL_MASKING_DESIGN.md
+│   ├── HANDOVER_MEMBER2.md
 │   └── SCREENSHOT_GUIDE.md
 ├── diagrams/
 │   └── s3_security_architecture.svg
