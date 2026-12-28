@@ -1,0 +1,93 @@
+{
+  "Rules": [
+    {
+      "ID": "RawZoneLifecycle",
+      "Filter": {
+        "Prefix": "raw/"
+      },
+      "Status": "Enabled",
+      "Transitions": [
+        {
+          "Days": 30,
+          "StorageClass": "STANDARD_IA"
+        },
+        {
+          "Days": 90,
+          "StorageClass": "GLACIER_IR"
+        }
+      ],
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 90
+      }
+    },
+    {
+      "ID": "QuarantineZoneLifecycle",
+      "Filter": {
+        "Prefix": "quarantine/"
+      },
+      "Status": "Enabled",
+      "Transitions": [
+        {
+          "Days": 30,
+          "StorageClass": "STANDARD_IA"
+        }
+      ],
+      "Expiration": {
+        "Days": 180
+      },
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 30
+      }
+    },
+    {
+      "ID": "CuratedZoneLifecycle",
+      "Filter": {
+        "Prefix": "curated/"
+      },
+      "Status": "Enabled",
+      "Transitions": [
+        {
+          "Days": 90,
+          "StorageClass": "STANDARD_IA"
+        }
+      ],
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 180
+      }
+    },
+    {
+      "ID": "AthenaQueryResultsCleanup",
+      "Filter": {
+        "Prefix": "curated/athena_results/"
+      },
+      "Status": "Enabled",
+      "Expiration": {
+        "Days": 14
+      }
+    },
+    {
+      "ID": "AuditLogsRetention",
+      "Filter": {
+        "Prefix": "logs/"
+      },
+      "Status": "Enabled",
+      "Transitions": [
+        {
+          "Days": 90,
+          "StorageClass": "GLACIER_IR"
+        }
+      ],
+      "Expiration": {
+        "Days": 365
+      }
+    },
+    {
+      "ID": "AbortIncompleteMultipartUploads",
+      "Filter": {},
+      "Status": "Enabled",
+      "AbortIncompleteMultipartUpload": {
+        "DaysAfterInitiation": 7
+      }
+    }
+  ]
+}

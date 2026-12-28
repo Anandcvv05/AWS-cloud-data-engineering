@@ -1,0 +1,113 @@
+{
+  "bucketNameTemplate": "hcl7-ecommerce-datalake-${ACCOUNT_ID}-${REGION}",
+  "defaultRegion": "ap-south-1",
+  "owner": "Tanya (Member 1 - S3 & Security Engineer)",
+  "versioning": "Enabled",
+  "encryption": {
+    "algorithm": "aws:kms",
+    "kmsKeyAlias": "alias/hcl7-datalake-kms-key",
+    "bucketKeyEnabled": true
+  },
+  "blockPublicAccess": {
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+  },
+  "zones": [
+    {
+      "name": "raw",
+      "prefix": "raw/",
+      "classification": "Confidential - Contains raw PII (customer emails)",
+      "format": ["CSV", "JSON"],
+      "partitioning": "ingest_date=YYYY-MM-DD/",
+      "writeRoles": ["hcl7-role-ingestion-member2"],
+      "readRoles": ["hcl7-role-pyspark-glue-member3", "hcl7-role-security-admin-member1"],
+      "deniedRoles": ["hcl7-role-analytics-athena-member4"],
+      "subPrefixes": [
+        "raw/batch/orders/",
+        "raw/batch/payments/",
+        "raw/batch/customers/",
+        "raw/batch/inventory/",
+        "raw/streaming/events/",
+        "raw/ledger/"
+      ],
+      "lifecycle": {
+        "transitionToStandardIAAfterDays": 30,
+        "transitionToGlacierIRAfterDays": 90,
+        "noncurrentVersionExpirationDays": 90
+      }
+    },
+    {
+      "name": "quarantine",
+      "prefix": "quarantine/",
+      "classification": "Restricted - Failed validation / duplicate / malformed data",
+      "format": ["JSON", "CSV"],
+      "partitioning": "ingest_date=YYYY-MM-DD/",
+      "writeRoles": ["hcl7-role-ingestion-member2", "hcl7-role-pyspark-glue-member3"],
+      "readRoles": ["hcl7-role-pyspark-glue-member3", "hcl7-role-security-admin-member1"],
+      "deniedRoles": ["hcl7-role-analytics-athena-member4"],
+      "subPrefixes": [
+        "quarantine/invalid_records/",
+        "quarantine/duplicates/",
+        "quarantine/schema_mismatch/",
+        "quarantine/ingestion_errors/"
+      ],
+      "lifecycle": {
+        "transitionToStandardIAAfterDays": 30,
+        "expirationDays": 180,
+        "noncurrentVersionExpirationDays": 30
+      }
+    },
+    {
+      "name": "curated",
+      "prefix": "curated/",
+      "classification": "Internal - Cleaned, deduplicated, PII-masked analytics data",
+      "format": ["Parquet (Snappy)"],
+      "partitioning": "year=YYYY/month=MM/",
+      "writeRoles": ["hcl7-role-pyspark-glue-member3"],
+      "readRoles": ["hcl7-role-analytics-athena-member4", "hcl7-role-pyspark-glue-member3", "hcl7-role-security-admin-member1"],
+      "subPrefixes": [
+        "curated/orders/",
+        "curated/payments/",
+        "curated/customers_masked/",
+        "curated/inventory/",
+        "curated/quality_reports/",
+        "curated/athena_results/"
+      ],
+      "lifecycle": {
+        "transitionToStandardIAAfterDays": 90,
+        "athenaResultsExpirationDays": 14,
+        "noncurrentVersionExpirationDays": 180
+      }
+    },
+    {
+      "name": "logs",
+      "prefix": "logs/",
+      "classification": "Restricted - Immutable security & access audit logs",
+      "format": ["GZIP", "JSON"],
+      "writeRoles": ["logging.s3.amazonaws.com", "cloudtrail.amazonaws.com"],
+      "readRoles": ["hcl7-role-security-admin-member1"],
+      "subPrefixes": [
+        "logs/s3_access_logs/",
+        "logs/cloudtrail/"
+      ],
+      "lifecycle": {
+        "transitionToGlacierIRAfterDays": 90,
+        "expirationDays": 365
+      }
+    },
+    {
+      "name": "scripts",
+      "prefix": "scripts/",
+      "classification": "Internal - Versioned pipeline artifacts",
+      "format": ["PY", "SQL", "JSON"],
+      "writeRoles": ["hcl7-role-security-admin-member1"],
+      "readRoles": ["hcl7-role-ingestion-member2", "hcl7-role-pyspark-glue-member3", "hcl7-role-analytics-athena-member4"],
+      "subPrefixes": [
+        "scripts/ingestion/",
+        "scripts/glue/"
+      ]
+    }
+  ]
+}
