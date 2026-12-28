@@ -1,0 +1,24 @@
+# Documentation-only repository ignore rules
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Temporary / backup files
+*.tmp
+*.bak
+~$*
+
+# Prevent accidental commit of credentials or local data files
+.env
+.env.*
+*.key
+*.pem
+*.csv
+*.parquet
+*.db
+*.sqlite
+*.log
